@@ -1,4 +1,4 @@
-# OrthoLoq V6
+# OrthoLoq
 
 A satisfiability solver for Birkhoff–von Neumann quantum logic, with support for model generation.
 
@@ -85,6 +85,35 @@ Other options include `--fast-only` (abstract reasoning only; may return `UNKNOW
 ```text
 ortholoq [--model] [--stats] [--fast-only|--exact-only] <file.qlcir>
 ```
+
+## Input format (QLCIR-G1)
+
+A `.qlcir` file describes one formula and the dimension of its Hilbert space.
+The format represents the formula as a directed acyclic graph of gates.
+
+- `#QLCIR-G1` is the required format header. Other lines starting with `#` are comments; empty lines are ignored.
+- `dim(d)` specifies the positive integer dimension `d`.
+- `output(r)` selects the root of the formula. The reference `r` may be a variable name or a gate identifier.
+- A gate is defined as `id = and(a, b, ...)`, `id = or(a, b, ...)`, or `id = not(a)`. Gate identifiers are unique positive integers. The operations `and` and `or` require at least two arguments, and `not` requires exactly one.
+- Each argument is either a variable name (letters, digits and underscores, beginning with a letter or underscore) or the identifier of an earlier gate. Variables do not need a separate declaration. The names `dim`, `output`, `and`, `or`, and `not` are reserved. Nested operation calls are written as separate gates.
+
+For example, the following file encodes `(p ∧ (q ∨ r)) ∧ ¬((p ∧ q) ∨ (p ∧ r))` in dimension two:
+
+```text
+#QLCIR-G1
+dim(2)
+output(6)
+1 = or(q, r)
+2 = and(p, q)
+3 = and(p, r)
+4 = or(2, 3)
+5 = not(4)
+6 = and(p, 1, 5)
+```
+
+Save it as `example.qlcir` and run `./ortholoq example.qlcir`. The expected result is `SAT`. Changing the dimension to one gives `UNSAT`.
+
+The operations denote intersection, subspace sum, and orthogonal complement, respectively. The solver checks whether the output can denote a nonzero subspace. The bottom and top elements can be expressed using `and(p, n)` and `or(p, n)`, respectively, where `n` is a gate defined by `not(p)` (and referenced by its numeric identifier).
 
 ## Benchmarks
 
