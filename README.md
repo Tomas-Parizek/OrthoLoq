@@ -8,13 +8,14 @@ OrthoLoq decides **weak satisfiability** of Birkhoff–von Neumann formulae over
 
 - A C++20 compiler (`clang++` by default)
 - `make`
+- Boost headers (Boost.Multiprecision and Boost.Rational)
 - The Z3 runtime library (`libz3`) for exact solving
 
 On Ubuntu, you can install these dependencies with:
 
 ```bash
 sudo apt update
-sudo apt install clang make build-essential libz3-4
+sudo apt install clang make build-essential libboost-dev libz3-4
 ```
 
 Z3 is loaded dynamically at runtime, so its development headers are not required to compile OrthoLoq. If Z3 is unavailable, some instances cannot be decided by the complete solver.
@@ -122,3 +123,12 @@ The `benchmarks/` directory contains **133 instances**: 84 original instances in
 ## Notes
 
 The provided `Makefile` targets Linux-like environments and links against `libdl` for dynamic library loading. The solver's source code is C++20; the benchmark inputs are separate from the compiled executable.
+
+## License
+
+OrthoLoq is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+
+Third-party dependencies are distributed separately under their own licenses:
+
+- [Z3](https://github.com/Z3Prover/z3) — MIT License.
+- [Boost](https://www.boost.org/) (Multiprecision and Rational) — Boost Software License 1.0.
